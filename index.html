@@ -190,25 +190,10 @@ nav ul a.btn-nav:hover{
   padding:4px 8px;
 }
 
-/* Sections (sistem per halaman: hanya 1 section yang tampil) */
+/* Sections (satu halaman, tinggal scroll) */
 section{
   padding:100px 8%;
   border-bottom:1px solid var(--line);
-}
-
-main > section:not(.page-active){
-  display:none;
-}
-
-main > section:not(.hero){
-  min-height:calc(100vh - 76px);
-  min-height:calc(100svh - 76px);
-}
-
-/* Tentang Saya digabung di halaman Home (di bawah hero) */
-#tentang{
-  min-height:auto;
-  padding-top:70px;
 }
 
 .section-head{
@@ -1024,7 +1009,6 @@ footer .social-icons{
 
   section{
     padding:70px 5%;
-    scroll-margin-top:70px;
   }
 
   .hero{
@@ -1342,7 +1326,7 @@ footer .social-icons{
 <main>
 
 <!-- HOME -->
-<section id="home" class="hero page-active">
+<section id="home" class="hero">
 
   <div class="hero-content">
 
@@ -1405,7 +1389,7 @@ footer .social-icons{
       <img
         src="rezajpg.jpeg"
         alt="Foto Reza Dwi Pratama"
-        onerror="this.remove();this.parentNode.classList.add('noimg')">
+        onerror="this.parentNode.classList.add('noimg');this.remove()">
     </div>
   </div>
 
@@ -1859,13 +1843,62 @@ document.addEventListener('keydown',function(e){
 });
 
 
-/* 4. Navigasi per halaman */
-var pages=Array.prototype.slice.call(document.querySelectorAll('main > section'));
-var pageIds=pages.map(function(p){return p.id;});
+/* 4. Navigasi scroll satu halaman */
 var navLinks=document.querySelectorAll('.nav-link');
-var currentPage=null;
+var sections=document.querySelectorAll('main > section');
 
-var aboutObs=new IntersectionObserver(function(entries,obs){
+/* Tandai menu sesuai bagian yang sedang dilihat */
+function updateActiveLink(){
+
+  var current='home';
+
+  sections.forEach(function(s){
+    if(s.getBoundingClientRect().top<=window.innerHeight*0.4){
+      current=s.id;
+    }
+  });
+
+  /* Sudah mentok bawah: Contact aktif */
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){
+    current='contact';
+  }
+
+  /* Tentang Saya masih bagian dari Home */
+  if(current==='tentang'){
+    current='home';
+  }
+
+  navLinks.forEach(function(l){
+
+    var active=l.getAttribute('href')==='#'+current;
+
+    l.classList.toggle('active',active);
+
+    if(active){
+      l.setAttribute('aria-current','location');
+    }else{
+      l.removeAttribute('aria-current');
+    }
+
+  });
+
+}
+
+window.addEventListener('scroll',updateActiveLink,{passive:true});
+window.addEventListener('resize',updateActiveLink);
+updateActiveLink();
+
+/* Tutup menu HP setelah link diklik */
+document.addEventListener('click',function(e){
+
+  if(e.target.closest('a[href^="#"]')){
+    setMenu(false);
+  }
+
+});
+
+/* Animasi muncul saat di-scroll */
+var revealObs=new IntersectionObserver(function(entries,obs){
 
   entries.forEach(function(e){
 
@@ -1878,115 +1911,11 @@ var aboutObs=new IntersectionObserver(function(entries,obs){
 
 },{threshold:.12});
 
-function showPage(id,push){
-
-  /* #tentang sekarang bagian dari Home */
-  if(id==='tentang'){
-    id='home';
-  }
-
-  /* #pengalaman sekarang digabung ke Project */
-  if(id==='pengalaman'){
-    id='project';
-  }
-
-  if(pageIds.indexOf(id)===-1){
-    id='home';
-  }
-
-  var target=document.getElementById(id);
-  var about=document.getElementById('tentang');
-
-  if(id!==currentPage){
-
-    pages.forEach(function(p){
-      p.classList.toggle(
-        'page-active',
-        p===target||(id==='home'&&p===about)
-      );
-    });
-
-    /* Replay animasi reveal tiap kali halaman dibuka */
-    var items=target.querySelectorAll('.reveal');
-
-    items.forEach(function(el){
-      el.classList.remove('in');
-    });
-
-    void target.offsetWidth;
-
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        items.forEach(function(el){
-          el.classList.add('in');
-        });
-      });
-    });
-
-    /* Bagian Tentang di bawah hero: animasi muncul saat di-scroll */
-    about.querySelectorAll('.reveal').forEach(function(el){
-      el.classList.remove('in');
-      aboutObs.unobserve(el);
-      if(id==='home'){
-        aboutObs.observe(el);
-      }
-    });
-
-    navLinks.forEach(function(l){
-
-      var active=l.getAttribute('href')==='#'+id;
-
-      l.classList.toggle('active',active);
-
-      if(active){
-        l.setAttribute('aria-current','page');
-      }else{
-        l.removeAttribute('aria-current');
-      }
-
-    });
-
-    var titleEl=target.querySelector('.section-title');
-    document.title=(id==='home'||!titleEl)
-      ?'Reza Dwi Pratama | Web Developer Portfolio'
-      :titleEl.textContent.replace(/\s+/g,' ').trim()+' | Reza Dwi Pratama';
-
-    currentPage=id;
-  }
-
-  window.scrollTo({top:0,behavior:'instant'});
-  onScroll();
-
-  if(push&&location.hash!=='#'+id){
-    history.pushState({page:id},'','#'+id);
-  }
-
-}
-
-/* Semua link internal (#...) pindah halaman, bukan scroll */
-document.addEventListener('click',function(e){
-
-  var a=e.target.closest('a[href^="#"]');
-
-  if(!a){return;}
-
-  var id=a.getAttribute('href').slice(1);
-
-  if(pageIds.indexOf(id)===-1){return;}
-
-  e.preventDefault();
-  setMenu(false);
-  showPage(id,true);
-
+document.querySelectorAll('.reveal').forEach(function(el){
+  revealObs.observe(el);
 });
 
-/* Tombol back/forward browser */
-window.addEventListener('popstate',function(){
-  showPage(location.hash.slice(1)||'home',false);
-});
-
-/* Halaman awal (mendukung buka langsung lewat #tentang dll.) */
-showPage(location.hash.slice(1)||'home',false);
+onScroll();
 
 
 /* 5. Card glow */
