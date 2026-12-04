@@ -724,6 +724,35 @@ section{
 
 .card-btn:hover i{transform:translateX(5px)}
 
+/* Card Web + Aplikasi Mobile */
+.grid > .card-wide{grid-column:1/-1}
+
+.card-actions{
+  margin-top:auto;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.card-actions .card-btn{
+  flex:1 1 200px;
+  margin-top:0;
+  min-height:46px;
+}
+
+.card-btn.primary{
+  background:var(--grad);
+  border-color:transparent;
+}
+
+.card-note{
+  display:block;
+  margin-top:12px;
+  color:var(--muted);
+  font-size:.8rem;
+  text-align:center;
+}
+
 /* Contact */
 .contact-wrap{
   max-width:900px;
@@ -1590,6 +1619,54 @@ footer .social-icons{
            class="card-btn">
           Lihat Project <i class="fas fa-arrow-right"></i>
         </a>
+
+      </div>
+    </div>
+
+    <!-- PROJECT WEB + APLIKASI MOBILE -->
+    <div class="reveal card-wide">
+      <div class="card">
+
+        <div class="card-top">
+          <div class="project-icon">
+            <i class="fas fa-mobile-screen-button"></i>
+          </div>
+          <span class="live">Web + Mobile</span>
+        </div>
+
+        <!-- GANTI: nama, tahun, teknologi, dan deskripsi -->
+        <h4>Nama Aplikasi Kamu</h4>
+        <span class="card-date"><i class="far fa-calendar"></i> 2026</span>
+
+        <div class="tech-tags">
+          <span>Teknologi Web</span>
+          <span>Teknologi Mobile</span>
+        </div>
+
+        <p>
+          Tulis deskripsi singkat di sini: fungsi aplikasinya, fitur utama versi web, dan fitur utama versi mobile.
+        </p>
+
+        <div class="card-actions">
+
+          <!-- GANTI: link website -->
+          <a href="https://nexpool.my.id"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="card-btn">
+            Lihat Web <i class="fas fa-arrow-right"></i>
+          </a>
+
+          <!-- GANTI: lokasi file APK atau link download -->
+          <a href="rilis 6.apk"
+             download
+             class="card-btn primary">
+            <i class="fab fa-android"></i> Download Aplikasi
+          </a>
+
+        </div>
+
+        <span class="card-note">Aplikasi untuk Android (.apk)</span>
 
       </div>
     </div>
